@@ -22,9 +22,11 @@ import { getAIClient, useMockEngine } from './firebase';
 import { deepAnalysisSchema, triageSchema } from './schemas';
 import {
   buildDeepPrompt,
+  buildReplyPrompt,
   buildTriagePrompt,
   DEEP_SYSTEM_PROMPT,
   OCR_PROMPT,
+  REPLY_SYSTEM_PROMPT,
   TRIAGE_SYSTEM_PROMPT,
 } from './prompts';
 import { mockDeepAnalysis, mockTriage } from './mock';
@@ -231,6 +233,36 @@ const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let triageModel: GenerativeModel | null = null;
 let deepModel: GenerativeModel | null = null;
 let ocrModel: GenerativeModel | null = null;
+let replyModel: GenerativeModel | null = null;
+
+function getReplyModel(): GenerativeModel {
+  if (!replyModel) {
+    replyModel = getGenerativeModel(getAIClient(), {
+      mode: InferenceMode.PREFER_ON_DEVICE,
+      inCloudParams: {
+        model: CLOUD_MODEL,
+        systemInstruction: REPLY_SYSTEM_PROMPT,
+        generationConfig: {
+          maxOutputTokens: 256,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      },
+      onDeviceParams: {
+        createOptions: {
+          expectedInputs: [{ type: 'text', languages: ['en', 'id'] }],
+          expectedOutputs: [{ type: 'text', languages: ['en', 'id'] }],
+          initialPrompts: [
+            {
+              role: 'system',
+              content: [{ type: 'text', value: REPLY_SYSTEM_PROMPT }],
+            },
+          ],
+        },
+      },
+    });
+  }
+  return replyModel;
+}
 
 function getTriageModel(): GenerativeModel {
   if (!triageModel) {
@@ -308,6 +340,100 @@ export interface DeepOutcome {
 export interface OcrOutcome {
   text: string;
   route: RouteInfo;
+}
+
+export interface ReplyOutcome {
+  reply: string;
+  route: RouteInfo;
+}
+
+/** Strips markdown fences / surrounding quotes from a plain-text reply. */
+export function cleanReplyText(text: string): string {
+  let out = text.trim();
+  if (out.startsWith('```')) {
+    out = out
+      .replace(/^```[a-z]*\n?/i, '')
+      .replace(/\n?```$/, '')
+      .trim();
+  }
+  out = out.replace(/^"+|"+$/g, '').trim();
+  return out;
+}
+
+/**
+ * Drafts a short safe reply ON-DEVICE when Gemini Nano is available
+ * (PREFER_ON_DEVICE — the message never leaves the device for this step),
+ * with the same cloud fallback as triage. In mock mode the rule-based
+ * engine's safe reply is used instead.
+ */
+export async function runSafeReply(
+  message: string,
+  triage: TriageResult,
+): Promise<ReplyOutcome> {
+  const start = performance.now();
+  const online = isOnline();
+
+  if (useMockEngine) {
+    await delay(200 + Math.min(300, message.length));
+    return {
+      reply: mockDeepAnalysis(message, triage).safeReply,
+      route: {
+        route: 'mock',
+        engine: MOCK_ENGINE,
+        latencyMs: Math.round(performance.now() - start),
+        cloudTokens: 0,
+        offline: !online,
+      },
+    };
+  }
+
+  const model = getReplyModel();
+  // Same pattern as triage: start the on-device model download on first use
+  // (fire-and-forget, inside the user gesture's async chain).
+  void model.initializeDeviceModel().catch(() => {
+    // Device init failed — cloud fallback applies.
+  });
+
+  try {
+    const result = await model.generateContent(
+      buildReplyPrompt(message, triage),
+    );
+    const response = result.response;
+    const route: InferenceRoute =
+      response.inferenceSource === InferenceSource.ON_DEVICE
+        ? 'on-device'
+        : 'cloud';
+    const reply = cleanReplyText(response.text());
+    if (!reply) {
+      throw new PerisaiError(
+        'PARSE_FAILED',
+        'The reply draft came back empty.',
+      );
+    }
+    return {
+      reply,
+      route: {
+        route,
+        engine: route === 'on-device' ? ON_DEVICE_ENGINE : CLOUD_ENGINE,
+        latencyMs: Math.round(performance.now() - start),
+        cloudTokens:
+          route === 'cloud'
+            ? (response.usageMetadata?.totalTokenCount ?? 0)
+            : 0,
+        fallbackReasonKey:
+          route === 'cloud'
+            ? explainCloudFallback(await probeDeviceModel(), online)
+            : undefined,
+        offline: !online,
+      },
+    };
+  } catch (err) {
+    if (err instanceof PerisaiError) throw err;
+    throw new PerisaiError(
+      'AI_UNAVAILABLE',
+      err instanceof Error ? err.message : 'AI request failed.',
+    );
+  }
 }
 
 /**

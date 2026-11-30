@@ -13,7 +13,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { runDeepAnalysis, runTriage } from './hybrid';
+import { runDeepAnalysis, runSafeReply, runTriage } from './hybrid';
 import { deleteCheck, listChecks, makeRecord, saveCheck } from './history';
 import { SAMPLE_MESSAGES } from './samples';
 
@@ -46,6 +46,20 @@ describe.skipIf(!LIVE)('live Firebase AI Logic', () => {
       expect(analysis.safeSteps.length).toBeGreaterThan(0);
       expect(analysis.safeReply.length).toBeGreaterThan(0);
       expect(route.route).toBe('cloud');
+    },
+    120_000,
+  );
+
+  it(
+    'drafts a safe reply via live AI (cloud fallback in Node)',
+    async () => {
+      const sample = SAMPLE_MESSAGES.find((s) => s.id === 'bank-otp')!;
+      const { triage } = await runTriage(sample.text);
+      const { reply, route } = await runSafeReply(sample.text, triage);
+      expect(reply.length).toBeGreaterThan(0);
+      // Node has no Prompt API, so the on-device reply must fall back to cloud.
+      expect(route.route).toBe('cloud');
+      expect(route.cloudTokens).toBeGreaterThan(0);
     },
     120_000,
   );

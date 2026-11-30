@@ -2,11 +2,15 @@
   padding-bottom: 0;
 }
 
-/* ---- Hero ---- */
+/* ---- Hero: deep ink navy + radar scan ---- */
 .landing-hero {
-  background: linear-gradient(180deg, var(--navy) 0%, #123049 100%);
+  background:
+    radial-gradient(720px 360px at 50% -80px, rgba(45, 212, 191, 0.22), transparent 65%),
+    radial-gradient(560px 300px at 85% 110%, rgba(99, 102, 241, 0.16), transparent 60%),
+    linear-gradient(180deg, var(--ink-navy) 0%, var(--navy-2) 100%);
   color: #fff;
-  padding: 56px 0 48px;
+  padding: 48px 0 56px;
+  overflow: hidden;
 }
 
 .landing-hero-inner {
@@ -14,6 +18,123 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+/* Radar: pulsing rings + rotating sweep + shield core (pure CSS). */
+.hero-radar {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  margin: 0 auto 8px;
+  flex: none;
+}
+
+.hero-radar-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(45, 212, 191, 0.28);
+}
+
+.hero-radar-ring--1 {
+  inset: 0;
+}
+.hero-radar-ring--2 {
+  inset: 30px;
+  border-color: rgba(45, 212, 191, 0.2);
+}
+.hero-radar-ring--3 {
+  inset: 60px;
+  border-color: rgba(45, 212, 191, 0.16);
+  animation: radar-ping 3.2s ease-out infinite;
+}
+
+@keyframes radar-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+.hero-radar-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(45, 212, 191, 0.4),
+    rgba(45, 212, 191, 0.06) 22%,
+    transparent 30%
+  );
+  animation: radar-spin 5s linear infinite;
+}
+
+@keyframes radar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hero-radar-blip {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 10px 2px rgba(45, 212, 191, 0.7);
+  animation: radar-blip 3.2s ease-in-out infinite;
+}
+
+.hero-radar-blip--1 {
+  top: 26%;
+  right: 22%;
+}
+.hero-radar-blip--2 {
+  bottom: 30%;
+  left: 20%;
+  animation-delay: 1.6s;
+}
+
+@keyframes radar-blip {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.hero-radar-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 88px;
+  height: 88px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, var(--emerald) 0%, var(--teal) 100%);
+  color: var(--ink-navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 0 0 1px rgba(45, 212, 191, 0.35),
+    0 12px 36px rgba(16, 185, 129, 0.45);
+}
+
+.hero-radar-core svg {
+  width: 44px;
+  height: 44px;
 }
 
 .landing-hero-badge {
@@ -24,16 +145,17 @@
 
 .landing-hero-title {
   margin: 20px 0 0;
-  max-width: 720px;
-  font-size: clamp(2rem, 6vw, 3.2rem);
+  max-width: 760px;
+  font-size: clamp(2.1rem, 6.4vw, 3.4rem);
+  letter-spacing: -0.03em;
 }
 
 .landing-hero-accent {
-  color: #5eead4;
+  color: var(--teal);
 }
 
 .landing-hero-subtitle {
-  max-width: 640px;
+  max-width: 660px;
   margin: 16px 0 0;
   color: #cbd5e1;
   font-size: 1.05rem;
@@ -45,6 +167,27 @@
   margin-top: 28px;
   flex-wrap: wrap;
   justify-content: center;
+}
+
+.landing-hero-cta .btn-primary {
+  background: var(--emerald);
+  color: var(--ink-navy);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+}
+
+.landing-hero-cta .btn-primary:hover {
+  background: var(--emerald-bright);
+}
+
+.landing-hero-cta .btn-secondary {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.landing-hero-cta .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 .landing-engine-status {
@@ -98,10 +241,11 @@
 
 .landing-stat-value {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 1.7rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  color: #5eead4;
+  color: var(--teal);
   line-height: 1.1;
 }
 
@@ -126,19 +270,20 @@
 
 /* ---- Sections ---- */
 .landing-section {
-  padding: 56px 0;
+  padding: 60px 0;
 }
 
 .landing-section-title {
   text-align: center;
   margin-bottom: 8px;
+  font-size: clamp(1.5rem, 3.6vw, 2rem);
 }
 
 .landing-section-subtitle {
   text-align: center;
   color: var(--muted);
   max-width: 600px;
-  margin: 0 auto 32px;
+  margin: 0 auto 36px;
 }
 
 /* ---- How it works ---- */
@@ -152,22 +297,42 @@
 }
 
 .landing-step {
-  padding: 24px;
+  padding: 26px 24px;
   position: relative;
+  border-top: 4px solid var(--emerald);
+}
+
+.landing-step:nth-child(2) {
+  border-top-color: var(--teal);
+}
+
+.landing-step:nth-child(3) {
+  border-top-color: var(--violet);
 }
 
 .landing-step-num {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--brand);
-  color: #fff;
-  font-weight: 800;
-  font-size: 1.05rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--ink-navy);
+  color: var(--teal);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
   margin-bottom: 14px;
+}
+
+.landing-step:nth-child(2) .landing-step-num {
+  background: var(--emerald-deep);
+  color: #fff;
+}
+
+.landing-step:nth-child(3) .landing-step-num {
+  background: var(--violet-deep);
+  color: #fff;
 }
 
 .landing-step-title {
@@ -180,9 +345,11 @@
   font-size: 0.95rem;
 }
 
-/* ---- Hybrid ---- */
+/* ---- Hybrid: two visually distinct engine cards ---- */
 .landing-hybrid {
-  background: var(--surface-2);
+  background:
+    radial-gradient(480px 240px at 15% 0%, rgba(16, 185, 129, 0.08), transparent 60%),
+    linear-gradient(180deg, #eaf4f0 0%, #e6eef7 100%);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -194,27 +361,70 @@
 }
 
 .landing-engine-card {
-  padding: 24px;
+  padding: 28px 24px;
+  border-radius: var(--radius-lg);
+}
+
+.landing-engine-card--device {
+  background: linear-gradient(160deg, var(--ink-navy) 0%, var(--navy-3) 100%);
+  color: #fff;
+  border: 1px solid rgba(45, 212, 191, 0.25);
+  box-shadow: var(--shadow-lg);
+}
+
+.landing-engine-card--device h3 {
+  color: #fff;
+}
+
+.landing-engine-card--device .landing-engine-desc {
+  color: #cbd5e1;
+}
+
+.landing-engine-card--device .landing-points li {
+  color: #e2e8f0;
+}
+
+.landing-engine-card--device .landing-points li svg {
+  color: var(--teal);
+}
+
+.landing-engine-card--cloud {
+  background: #fff;
+  border: 1px solid #c7d2fe;
+  box-shadow: var(--shadow-lg);
+}
+
+.landing-engine-card--cloud h3 {
+  color: var(--ink);
+}
+
+.landing-engine-card--cloud .landing-points li svg {
+  color: var(--violet);
 }
 
 .landing-engine-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  margin-bottom: 14px;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  margin-bottom: 16px;
 }
 
 .landing-engine-icon-device {
-  background: var(--brand-bg);
-  color: var(--brand-dark);
+  background: linear-gradient(135deg, var(--emerald), var(--teal));
+  color: var(--ink-navy);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
 }
 
 .landing-engine-icon-cloud {
-  background: #eef4ff;
-  color: #3538cd;
+  background: var(--violet-bg);
+  color: var(--violet-deep);
+}
+
+.landing-engine-desc {
+  margin: 0 0 4px;
 }
 
 .landing-points {
@@ -242,15 +452,18 @@
 
 .landing-hybrid-note {
   text-align: center;
-  color: var(--muted);
-  font-size: 0.92rem;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  font-weight: 600;
   max-width: 640px;
   margin: 28px auto 0;
 }
 
-/* ---- Final CTA ---- */
+/* ---- Final CTA: dark navy band ---- */
 .landing-final {
-  padding: 56px 0 64px;
+  padding: 60px 0 68px;
+  background: linear-gradient(180deg, var(--ink-navy) 0%, var(--navy-2) 100%);
+  color: #fff;
 }
 
 .landing-final-inner {
@@ -264,12 +477,21 @@
 .landing-final-title {
   margin-bottom: 8px;
   max-width: 640px;
+  color: #fff;
 }
 
-/* The hero accent teal is designed for the navy hero; on the white final
-   band it needs the darker brand colour for readable contrast. */
 .landing-final .landing-hero-accent {
-  color: var(--brand-dark);
+  color: var(--teal);
+}
+
+.landing-final .btn-primary {
+  background: var(--emerald);
+  color: var(--ink-navy);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+}
+
+.landing-final .btn-primary:hover {
+  background: var(--emerald-bright);
 }
 
 @media (min-width: 640px) {
@@ -305,11 +527,27 @@
     max-width: 320px;
     flex-basis: auto;
   }
+
+  .hero-radar {
+    width: 164px;
+    height: 164px;
+  }
+
+  .hero-radar-core {
+    width: 76px;
+    height: 76px;
+    border-radius: 22px;
+  }
+
+  .hero-radar-core svg {
+    width: 38px;
+    height: 38px;
+  }
 }
 
 @media (max-width: 420px) {
   .landing-hero {
-    padding: 40px 0 36px;
+    padding: 40px 0 40px;
   }
 
   .landing-hero-cta .btn {
@@ -317,6 +555,6 @@
   }
 
   .landing-section {
-    padding: 40px 0;
+    padding: 44px 0;
   }
 }

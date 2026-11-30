@@ -8,6 +8,8 @@ import DeepAnalysisCard from './components/DeepAnalysisCard.tsx';
 import RoutePanel from './components/RoutePanel.tsx';
 import HistoryPanel from './components/HistoryPanel.tsx';
 import PatternLibrary from './components/PatternLibrary.tsx';
+import PrivacyMeter from './components/PrivacyMeter.tsx';
+import SafeReplyDraft from './components/SafeReplyDraft.tsx';
 import { useMockEngine } from './lib/firebase.ts';
 import {
   isOnline,
@@ -85,6 +87,8 @@ export default function App() {
   const [route, setRoute] = useState<RouteInfo | null>(null);
   const [deep, setDeep] = useState<DeepAnalysisResult | null>(null);
   const [deepRoute, setDeepRoute] = useState<RouteInfo | null>(null);
+  const [replyRoute, setReplyRoute] = useState<RouteInfo | null>(null);
+  const [checkSeq, setCheckSeq] = useState(0);
   const [deepLoading, setDeepLoading] = useState(false);
   const [ocrLoading, setOcrLoading] = useState(false);
   const [error, setError] = useState<PerisaiError | null>(null);
@@ -151,6 +155,7 @@ export default function App() {
     setRoute(null);
     setDeep(null);
     setDeepRoute(null);
+    setReplyRoute(null);
     setError(null);
     setErrorSource(null);
     setStoredWhere(null);
@@ -178,6 +183,42 @@ export default function App() {
     [message],
   );
 
+  /**
+   * Honest fallback when live AI is unavailable: run the local rule-based
+   * engine and label the result as rule-based (route 'mock').
+   * Takes an explicit source so the triage/deep catch blocks can call it
+   * directly (their errorSource state is still null at that point).
+   */
+  const handleUseRuleBased = useCallback((source?: ErrorSource) => {
+    const fallbackRoute: RouteInfo = {
+      route: 'mock',
+      engine: MOCK_ENGINE,
+      latencyMs: 0,
+      cloudTokens: 0,
+      offline: !online,
+    };
+    if ((source ?? errorSource) === 'deep' && triage) {
+      setDeep(mockDeepAnalysis(message, triage));
+      setDeepRoute(fallbackRoute);
+      setReplyRoute(null);
+      setCheckSeq((n) => n + 1);
+      setError(null);
+      setErrorSource(null);
+      return;
+    }
+    const { text } = trimMessage(message);
+    if (!text) return;
+    const triageResult = mockTriage(text);
+    setTriage(triageResult);
+    setRoute(fallbackRoute);
+    setReplyRoute(null);
+    setCheckSeq((n) => n + 1);
+    setStatus('done');
+    setError(null);
+    setErrorSource(null);
+    void saveToHistory(triageResult, fallbackRoute);
+  }, [errorSource, message, online, saveToHistory, triage]);
+
   const handleCheck = useCallback(async () => {
     const { text, truncated: wasTruncated } = trimMessage(message);
     if (!text) return;
@@ -195,6 +236,8 @@ export default function App() {
       setDownloadProgress(null);
       setTriage(outcome.triage);
       setRoute(outcome.route);
+      setReplyRoute(null);
+      setCheckSeq((n) => n + 1);
       setStatus('done');
       void saveToHistory(outcome.triage, outcome.route);
       requestAnimationFrame(() => {
@@ -205,6 +248,16 @@ export default function App() {
       });
     } catch (err) {
       setDownloadProgress(null);
+      if (
+        err instanceof PerisaiError &&
+        (err.code === 'AI_UNAVAILABLE' || err.code === 'OFFLINE')
+      ) {
+        // Cloud unavailable: fall through to the labelled rule-based
+        // engine automatically instead of asking for a click. The result
+        // still carries the 'Demo engine' label and 0 cloud tokens.
+        handleUseRuleBased('triage');
+        return;
+      }
       setError(
         err instanceof PerisaiError
           ? err
@@ -213,7 +266,7 @@ export default function App() {
       setErrorSource('triage');
       setStatus('error');
     }
-  }, [message, saveToHistory]);
+  }, [message, saveToHistory, handleUseRuleBased]);
 
   const handleDeep = useCallback(async () => {
     if (!triage) return;
@@ -225,6 +278,15 @@ export default function App() {
       setDeep(outcome.analysis);
       setDeepRoute(outcome.route);
     } catch (err) {
+      if (
+        err instanceof PerisaiError &&
+        (err.code === 'AI_UNAVAILABLE' || err.code === 'OFFLINE')
+      ) {
+        // Cloud unavailable: fall through to the labelled rule-based
+        // deep analysis automatically instead of asking for a click.
+        handleUseRuleBased('deep');
+        return;
+      }
       setError(
         err instanceof PerisaiError
           ? err
@@ -234,42 +296,12 @@ export default function App() {
     } finally {
       setDeepLoading(false);
     }
-  }, [message, triage]);
+  }, [message, triage, handleUseRuleBased]);
 
   const handleRetry = useCallback(() => {
     if (errorSource === 'deep') void handleDeep();
     else void handleCheck();
   }, [errorSource, handleCheck, handleDeep]);
-
-  /**
-   * Honest fallback when live AI is unavailable: run the local rule-based
-   * engine and label the result as rule-based (route 'mock').
-   */
-  const handleUseRuleBased = useCallback(() => {
-    const fallbackRoute: RouteInfo = {
-      route: 'mock',
-      engine: MOCK_ENGINE,
-      latencyMs: 0,
-      cloudTokens: 0,
-      offline: !online,
-    };
-    if (errorSource === 'deep' && triage) {
-      setDeep(mockDeepAnalysis(message, triage));
-      setDeepRoute(fallbackRoute);
-      setError(null);
-      setErrorSource(null);
-      return;
-    }
-    const { text } = trimMessage(message);
-    if (!text) return;
-    const triageResult = mockTriage(text);
-    setTriage(triageResult);
-    setRoute(fallbackRoute);
-    setStatus('done');
-    setError(null);
-    setErrorSource(null);
-    void saveToHistory(triageResult, fallbackRoute);
-  }, [errorSource, message, online, saveToHistory, triage]);
 
   const handleFileSelect = useCallback(
     async (file: File) => {
@@ -386,6 +418,19 @@ export default function App() {
                   onDeepAnalysis={() => void handleDeep()}
                   deep={deep}
                   storedWhere={storedWhere}
+                />
+                <PrivacyMeter
+                  lang={lang}
+                  triageRoute={route}
+                  deepRoute={deepRoute}
+                  replyRoute={replyRoute}
+                />
+                <SafeReplyDraft
+                  key={checkSeq}
+                  lang={lang}
+                  message={message}
+                  triage={triage}
+                  onRouteChange={setReplyRoute}
                 />
                 {deep && deepRoute && (
                   <DeepAnalysisCard

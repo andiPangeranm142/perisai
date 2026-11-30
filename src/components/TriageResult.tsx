@@ -7,6 +7,7 @@ import type {
 } from '../lib/types';
 import { t } from '../lib/i18n';
 import { patternLabel } from '../lib/patterns';
+import { PATTERN_STYLE, PatternIcon } from './PatternIcon';
 import './TriageResult.css';
 
 export interface TriageResultProps {
@@ -34,6 +35,14 @@ const RISK_KEY: Record<RiskLevel, string> = {
   high: 'result.riskHigh',
 };
 
+/** Gauge arc color per risk level (vivid, matches the risk badge). */
+const RISK_COLOR: Record<RiskLevel, string> = {
+  safe: '#10b981',
+  low: '#2563eb',
+  medium: '#f59e0b',
+  high: '#ef4444',
+};
+
 function routeBadgeClass(route: RouteInfo['route']): string {
   if (route === 'on-device') return 'badge-device';
   if (route === 'cloud') return 'badge-cloud';
@@ -46,6 +55,9 @@ function routeBadgeKey(route: RouteInfo['route']): string {
   return 'route.badgeMock';
 }
 
+/** Semicircle gauge: arc length for r=78 is PI*78 ≈ 245. */
+const GAUGE_ARC = 245;
+
 export default function TriageResult({
   lang,
   triage,
@@ -57,6 +69,8 @@ export default function TriageResult({
   storedWhere,
 }: TriageResultProps) {
   const confidence = Math.max(0, Math.min(100, Math.round(triage.confidence)));
+  const gaugeColor = RISK_COLOR[triage.risk];
+  const arcLen = (confidence / 100) * GAUGE_ARC;
 
   return (
     <section
@@ -73,30 +87,46 @@ export default function TriageResult({
         </span>
       </div>
 
-      <div className="triage-confidence">
-        <div className="triage-confidence-row">
-          <span className="triage-confidence-label small">
-            {t(lang, 'result.confidence')}
-          </span>
-          <span className="triage-confidence-value small">{confidence}%</span>
-        </div>
+      <div className="triage-gauge-row">
         <div
-          className="triage-confidence-bar"
+          className="triage-gauge"
           role="progressbar"
           aria-valuenow={confidence}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={t(lang, 'result.confidence')}
         >
-          <div
-            className={`triage-confidence-fill triage-confidence-fill--${triage.risk}`}
-            style={{ width: `${confidence}%` }}
-          />
+          <svg viewBox="0 0 180 106" className="triage-gauge-svg" aria-hidden="true">
+            <path
+              d="M 12 96 A 78 78 0 0 1 168 96"
+              fill="none"
+              stroke="#e3e9ee"
+              strokeWidth="13"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 12 96 A 78 78 0 0 1 168 96"
+              fill="none"
+              stroke={gaugeColor}
+              strokeWidth="13"
+              strokeLinecap="round"
+              strokeDasharray={`${arcLen} ${GAUGE_ARC}`}
+            />
+          </svg>
+          <div className="triage-gauge-center">
+            <span className="triage-gauge-value">{confidence}%</span>
+            <span className="triage-gauge-label">
+              {t(lang, 'result.confidence')}
+            </span>
+          </div>
+        </div>
+        <div className="triage-verdict">
+          <h2 className={`triage-risk-title triage-risk-title--${triage.risk}`}>
+            {t(lang, RISK_KEY[triage.risk])}
+          </h2>
+          <p className="triage-summary">{triage.summary}</p>
         </div>
       </div>
-
-      <h3 className="triage-section-title">{t(lang, 'result.summary')}</h3>
-      <p className="triage-summary">{triage.summary}</p>
 
       <h3 className="triage-section-title">{t(lang, 'result.patterns')}</h3>
       {triage.patterns.length === 0 ? (
@@ -105,16 +135,33 @@ export default function TriageResult({
         </p>
       ) : (
         <ul className="triage-patterns">
-          {triage.patterns.map((pattern) => (
-            <li key={pattern.id} className="triage-pattern">
-              <span className="triage-pattern-name">
-                {patternLabel(pattern.id, lang)}
-              </span>
-              {pattern.evidence && (
-                <q className="triage-pattern-evidence">{pattern.evidence}</q>
-              )}
-            </li>
-          ))}
+          {triage.patterns.map((pattern) => {
+            const color = PATTERN_STYLE[pattern.id].color;
+            return (
+              <li
+                key={pattern.id}
+                className="triage-pattern"
+                style={{ borderLeftColor: color }}
+              >
+                <span
+                  className="triage-pattern-icon"
+                  style={{ color, backgroundColor: `${color}1a` }}
+                >
+                  <PatternIcon id={pattern.id} />
+                </span>
+                <span className="triage-pattern-body">
+                  <span className="triage-pattern-name">
+                    {patternLabel(pattern.id, lang)}
+                  </span>
+                  {pattern.evidence && (
+                    <q className="triage-pattern-evidence">
+                      {pattern.evidence}
+                    </q>
+                  )}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
 

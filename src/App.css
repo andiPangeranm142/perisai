@@ -27,7 +27,7 @@
 .results-stack {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   margin-top: 24px;
   scroll-margin-top: 88px;
 }

@@ -1,0 +1,121 @@
+.privacy-meter {
+  padding: 20px;
+  width: 100%;
+  border-top: 4px solid var(--amber);
+}
+
+.privacy-meter--private {
+  border-top-color: var(--emerald);
+}
+
+.privacy-meter-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.privacy-meter-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--brand-bg);
+  color: var(--emerald-deep);
+  flex: none;
+}
+
+.privacy-meter--private .privacy-meter-icon {
+  background: linear-gradient(135deg, var(--emerald), var(--teal));
+  color: var(--ink-navy);
+}
+
+.privacy-meter-title {
+  margin: 0;
+  font-size: 1.05rem;
+  flex: 1;
+  min-width: 120px;
+}
+
+.privacy-meter-verdict {
+  white-space: normal;
+  text-align: left;
+  line-height: 1.35;
+}
+
+.privacy-meter-stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.privacy-meter-stat {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  min-width: 0;
+}
+
+.privacy-meter-stat dt {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 4px;
+  line-height: 1.35;
+}
+
+.privacy-meter-stat dd {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.privacy-meter-stat--zero {
+  color: var(--safe);
+  font-size: 1.35rem !important;
+  font-family: var(--font-display);
+}
+
+.privacy-meter-stat--used {
+  color: var(--med);
+  font-size: 1.35rem !important;
+  font-family: var(--font-display);
+}
+
+.privacy-meter-data {
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+}
+
+@media (max-width: 560px) {
+  .privacy-meter-stats {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .privacy-meter-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .privacy-meter-stat dt {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .privacy-meter {
+    padding: 16px;
+  }
+}

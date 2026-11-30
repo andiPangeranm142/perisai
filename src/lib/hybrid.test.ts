@@ -1,11 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
+  cleanReplyText,
   explainCloudFallback,
   parseDeepJson,
   parseTriageJson,
   probeDeviceModel,
   shouldOfferDeepAnalysis,
 } from './hybrid';
+import { buildReplyPrompt } from './prompts';
 import { PerisaiError } from './types';
 import type { TriageResult } from './types';
 
@@ -133,5 +135,38 @@ describe('explainCloudFallback', () => {
 describe('probeDeviceModel', () => {
   it('reports unsupported in Node (no Prompt API)', async () => {
     await expect(probeDeviceModel()).resolves.toBe('unsupported');
+  });
+});
+
+describe('buildReplyPrompt', () => {
+  it('includes the message, risk and detected patterns', () => {
+    const result = triage('high', 92);
+    result.patterns = [{ id: 'otp-request', evidence: 'kirim kode OTP' }];
+    const prompt = buildReplyPrompt('kirim kode OTP sekarang', result);
+    expect(prompt).toContain('kirim kode OTP sekarang');
+    expect(prompt).toContain('high');
+    expect(prompt).toContain('otp-request');
+  });
+});
+
+describe('cleanReplyText', () => {
+  it('strips markdown fences and surrounding quotes', () => {
+    expect(cleanReplyText('```\nHello there.\n```')).toBe('Hello there.');
+    expect(cleanReplyText('"Hello there."')).toBe('Hello there.');
+    expect(cleanReplyText('  Hello there.  ')).toBe('Hello there.');
+  });
+});
+
+describe('runSafeReply (mock engine)', () => {
+  it('returns the rule-based safe reply with a mock route and 0 cloud tokens', async () => {
+    vi.stubEnv('VITE_AI_MOCK', 'true');
+    vi.resetModules();
+    const { runSafeReply } = await import('./hybrid');
+    const result = triage('high', 92);
+    const outcome = await runSafeReply('kirim kode OTP sekarang', result);
+    expect(outcome.reply.length).toBeGreaterThan(0);
+    expect(outcome.route.route).toBe('mock');
+    expect(outcome.route.cloudTokens).toBe(0);
+    vi.unstubAllEnvs();
   });
 });

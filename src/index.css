@@ -1,45 +1,65 @@
 /* Perisai design foundation: tokens, base styles, shared primitives.
-   Component-specific styles live in each component's own CSS file. */
+   Component-specific styles live in each component's own CSS file.
+   Visual identity: deep ink navy + vivid emerald/teal "shield" system. */
 
 :root {
-  --bg: #f6f7f9;
+  --bg: #f3f6f8;
   --surface: #ffffff;
-  --surface-2: #eef2f6;
-  --surface-3: #e6ebf0;
+  --surface-2: #edf2f5;
+  --surface-3: #e3e9ee;
   --ink: #0f172a;
   --ink-2: #334155;
   --muted: #64748b;
   --line: #e2e8f0;
   --line-strong: #cbd5e1;
 
-  --brand: #0d9488;
-  --brand-dark: #0f766e;
-  --brand-ink: #134e4a;
-  --brand-bg: #f0fdfa;
-  --navy: #0b1f33;
-  --navy-2: #102a43;
+  /* Shield identity */
+  --ink-navy: #0a1628;
+  --navy-2: #0b1220;
+  --navy-3: #12233d;
+  --navy-4: #1b3252;
+  --emerald: #10b981;
+  --emerald-bright: #34d399;
+  --emerald-deep: #047857;
+  --teal: #2dd4bf;
+  --teal-soft: #99f6e4;
+  --violet: #6366f1;
+  --violet-deep: #4338ca;
+  --violet-bg: #eef2ff;
+  --amber: #f59e0b;
+  --amber-deep: #b45309;
+
+  --brand: #047857;
+  --brand-dark: #065f46;
+  --brand-ink: #064e3b;
+  --brand-bg: #ecfdf5;
+  --navy: #0a1628;
+  --navy-2: #0b1220;
 
   /* Risk levels */
-  --safe: #067647;
-  --safe-bg: #ecfdf3;
-  --safe-line: #a6f4c5;
-  --low: #175cd3;
-  --low-bg: #eff8ff;
-  --low-line: #b2ddff;
-  --med: #b54708;
-  --med-bg: #fffaeb;
-  --med-line: #fedf89;
+  --safe: #047857;
+  --safe-bg: #ecfdf5;
+  --safe-line: #6ee7b7;
+  --low: #1d4ed8;
+  --low-bg: #eff6ff;
+  --low-line: #93c5fd;
+  --med: #b45309;
+  --med-bg: #fffbeb;
+  --med-line: #fcd34d;
   --high: #b42318;
   --high-bg: #fef3f2;
-  --high-line: #fecdca;
+  --high-line: #fca5a5;
 
-  --radius: 14px;
-  --radius-sm: 10px;
-  --radius-lg: 20px;
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.1);
-  --shadow-lg: 0 8px 24px rgba(16, 24, 40, 0.1);
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-lg: 24px;
+  --shadow: 0 1px 2px rgba(10, 22, 40, 0.06), 0 1px 3px rgba(10, 22, 40, 0.08);
+  --shadow-lg: 0 12px 32px rgba(10, 22, 40, 0.14);
+  --shadow-glow: 0 0 0 1px rgba(16, 185, 129, 0.25), 0 8px 28px rgba(16, 185, 129, 0.18);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
   --max: 1080px;
   --max-narrow: 760px;
 }
@@ -68,9 +88,11 @@ h1,
 h2,
 h3,
 h4 {
-  line-height: 1.2;
+  font-family: var(--font-display);
+  line-height: 1.15;
   margin: 0 0 0.5em;
   letter-spacing: -0.02em;
+  font-weight: 700;
 }
 
 h1 {
@@ -97,7 +119,7 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid rgba(13, 148, 136, 0.55);
+  outline: 3px solid rgba(16, 185, 129, 0.55);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -155,8 +177,9 @@ button:disabled {
 }
 
 .btn-primary {
-  background: var(--brand);
+  background: var(--emerald-deep);
   color: #fff;
+  box-shadow: 0 6px 18px rgba(4, 120, 87, 0.28);
 }
 .btn-primary:hover {
   background: var(--brand-dark);
@@ -220,12 +243,12 @@ button:disabled {
 .badge-device {
   background: var(--brand-bg);
   color: var(--brand-ink);
-  border-color: #99f6e4;
+  border-color: #6ee7b7;
 }
 .badge-cloud {
-  background: #eef4ff;
-  color: #3538cd;
-  border-color: #c7d7fe;
+  background: var(--violet-bg);
+  color: var(--violet-deep);
+  border-color: #c7d2fe;
 }
 .badge-safe {
   background: var(--safe-bg);
@@ -281,8 +304,8 @@ button:disabled {
 }
 .textarea:focus,
 .input:focus {
-  outline: 3px solid rgba(13, 148, 136, 0.35);
-  border-color: var(--brand);
+  outline: 3px solid rgba(16, 185, 129, 0.35);
+  border-color: var(--emerald);
 }
 
 .textarea {

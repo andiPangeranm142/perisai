@@ -1,6 +1,9 @@
 .deep-card {
-  padding: 22px;
+  padding: 24px;
   width: 100%;
+  border-top: 4px solid var(--violet);
+  position: relative;
+  overflow: hidden;
 }
 
 .deep-header {
@@ -22,6 +25,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  background: var(--violet-bg);
+  border: 1px solid #e0e7ff;
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
 }
 
 .deep-meta-row {
@@ -60,6 +67,7 @@
   counter-increment: tactic;
   background: var(--surface-2);
   border: 1px solid var(--line);
+  border-left: 4px solid var(--violet);
   border-radius: var(--radius-sm);
   padding: 14px 16px;
 }
@@ -71,13 +79,14 @@
 
 .deep-tactic-name::before {
   content: counter(tactic) ". ";
-  color: var(--brand-dark);
+  color: var(--violet-deep);
+  font-family: var(--font-display);
 }
 
 .deep-tactic-evidence {
   margin: 0 0 8px;
   padding: 8px 12px;
-  border-left: 3px solid var(--brand);
+  border-left: 3px solid var(--violet);
   background: var(--surface);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-style: italic;
@@ -98,12 +107,42 @@
   gap: 6px;
 }
 
+.deep-risk-factors li::marker {
+  color: var(--amber-deep);
+}
+
 .deep-safe-steps {
   margin: 0;
   padding-left: 20px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  counter-reset: safe-step;
+  list-style: none;
+}
+
+.deep-safe-steps li {
+  counter-increment: safe-step;
+  position: relative;
+  padding-left: 34px;
+}
+
+.deep-safe-steps li::before {
+  content: counter(safe-step);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--emerald-deep);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
 }
 
 .deep-reply {
@@ -118,7 +157,7 @@
 
 .deep-reply-text {
   background: var(--brand-bg);
-  border: 1px solid #99f6e4;
+  border: 1px solid #6ee7b7;
   border-radius: var(--radius-sm);
   padding: 12px 14px;
   font-size: 0.95rem;

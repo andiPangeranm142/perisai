@@ -115,6 +115,29 @@ const EN: Record<string, string> = {
   'result.copied': 'Copied!',
   'result.saved': 'Saved to history',
 
+  // Safe reply drafted on-device
+  'reply.title': 'Safe reply, drafted on-device',
+  'reply.desc':
+    'Nano writes a polite stall you can send back — no codes, no personal data. Drafted on your device when Nano is available, otherwise in the cloud — Perisai always shows which.',
+  'reply.button': 'Draft a safe reply on-device',
+  'reply.loading': 'Drafting on your device…',
+  'reply.badgeDevice': 'Drafted on-device · 0 cloud tokens',
+  'reply.badgeCloud': 'Drafted in the cloud',
+  'reply.error': 'Could not draft a reply. Please try again.',
+  'reply.note': 'Drafted without sending anything to the cloud.',
+
+  // Privacy meter
+  'privacy.title': 'Privacy meter',
+  'privacy.cloudTokens': 'Cloud tokens used',
+  'privacy.messagesSent': 'Messages sent to the cloud',
+  'privacy.dataLeft': 'Data that left your device',
+  'privacy.dataNone': 'None — everything stayed on this device',
+  'privacy.dataMessage': 'The message itself (for cloud steps)',
+  'privacy.verdictPrivate':
+    'Fully private check — nothing left your device.',
+  'privacy.verdictCloud':
+    'The message was sent to the cloud for some steps.',
+
   // Route panel
   'route.title': 'How this check ran',
   'route.engine': 'Engine',
@@ -136,6 +159,8 @@ const EN: Record<string, string> = {
   'route.badgeDevice': 'On-device · Gemini Nano',
   'route.badgeCloud': 'Cloud · Gemini',
   'route.badgeMock': 'Demo engine',
+  'route.nodeRan': 'Ran here',
+  'route.nodeNotUsed': 'Not used for this step',
   'route.privateNote': 'Message never left your device',
   'route.cloudNote': 'Message was sent to the cloud for this step',
 
@@ -297,6 +322,29 @@ const ID: Record<string, string> = {
   'result.copied': 'Disalin!',
   'result.saved': 'Disimpan ke riwayat',
 
+  // Safe reply drafted on-device
+  'reply.title': 'Balasan aman, dibuat on-device',
+  'reply.desc':
+    'Nano menulis balasan sopan yang bisa Anda kirim kembali — tanpa kode, tanpa data pribadi. Dibuat di perangkat Anda bila Nano tersedia, kalau tidak di cloud — Perisai selalu menunjukkan yang mana.',
+  'reply.button': 'Buat draf balasan aman on-device',
+  'reply.loading': 'Membuat draf di perangkat Anda…',
+  'reply.badgeDevice': 'Dibuat on-device · 0 token cloud',
+  'reply.badgeCloud': 'Dibuat di cloud',
+  'reply.error': 'Gagal membuat draf balasan. Silakan coba lagi.',
+  'reply.note': 'Dibuat tanpa mengirim apa pun ke cloud.',
+
+  // Privacy meter
+  'privacy.title': 'Meter privasi',
+  'privacy.cloudTokens': 'Token cloud terpakai',
+  'privacy.messagesSent': 'Pesan dikirim ke cloud',
+  'privacy.dataLeft': 'Data yang keluar dari perangkat Anda',
+  'privacy.dataNone': 'Tidak ada — semua tetap di perangkat ini',
+  'privacy.dataMessage': 'Pesan itu sendiri (untuk langkah cloud)',
+  'privacy.verdictPrivate':
+    'Pemeriksaan sepenuhnya privat — tidak ada data keluar dari perangkat Anda.',
+  'privacy.verdictCloud':
+    'Pesan dikirim ke cloud untuk beberapa langkah.',
+
   // Route panel
   'route.title': 'Cara pemeriksaan ini berjalan',
   'route.engine': 'Mesin',
@@ -318,6 +366,8 @@ const ID: Record<string, string> = {
   'route.badgeDevice': 'On-device · Gemini Nano',
   'route.badgeCloud': 'Cloud · Gemini',
   'route.badgeMock': 'Mesin demo',
+  'route.nodeRan': 'Berjalan di sini',
+  'route.nodeNotUsed': 'Tidak dipakai di langkah ini',
   'route.privateNote': 'Pesan tidak pernah keluar dari perangkat Anda',
   'route.cloudNote': 'Pesan dikirim ke cloud untuk langkah ini',
 

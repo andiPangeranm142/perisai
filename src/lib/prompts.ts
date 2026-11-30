@@ -44,6 +44,16 @@ export const OCR_PROMPT =
   'Transcribe all text visible in this screenshot exactly, preserving line breaks. ' +
   'It is a chat or SMS message. Output only the transcribed text, nothing else.';
 
+export const REPLY_SYSTEM_PROMPT = [
+  'You are Perisai, a scam-safety assistant.',
+  'Draft a short, safe reply the user can send back to the sender — a polite',
+  'stall that shares no codes, passwords, or personal data, and asks nothing',
+  'of the sender. If the message looks legitimate, say no reply is needed.',
+  'Reply in the SAME language as the message (Indonesian or English), in',
+  'plain language a non-technical person can understand.',
+  'Plain text only — no JSON, no markdown, no quotation marks around the reply.',
+].join(' ');
+
 const ID_MARKERS = [
   'yang', 'anda', 'kamu', 'saya', 'kami', 'dari', 'untuk', 'dengan',
   'segera', 'silakan', 'silahkan', 'akun', 'rekening', 'hadiah', 'menang',
@@ -110,5 +120,24 @@ export function buildDeepPrompt(
     `Analyze this message in depth. The instant triage rated it "${triage.risk}" ` +
     `risk (confidence ${triage.confidence}%) with patterns: ${patternList}.\n\n` +
     `MESSAGE:\n"""\n${text}\n"""\n\nReply with JSON only.`
+  );
+}
+
+/** Prompt for drafting a short safe reply to the sender. */
+export function buildReplyPrompt(
+  message: string,
+  triage: TriageResult,
+): string {
+  const { text } = trimMessage(message);
+  const patternList =
+    triage.patterns.length > 0
+      ? triage.patterns.map((p) => p.id).join(', ')
+      : 'none';
+  return (
+    `Draft a short safe reply to this message. The instant triage rated it ` +
+    `"${triage.risk}" risk (confidence ${triage.confidence}%) with patterns: ${patternList}.\n\n` +
+    `MESSAGE:\n"""\n${text}\n"""\n\n` +
+    `Reply in the SAME language as the message (Indonesian or English). ` +
+    `Keep it to 1-2 short sentences. If the message looks legitimate, say no reply is needed.`
   );
 }

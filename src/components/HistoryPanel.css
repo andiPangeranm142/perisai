@@ -44,6 +44,11 @@
 .history-row {
   padding: 0;
   overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+.history-row:hover {
+  box-shadow: var(--shadow-lg);
 }
 
 .history-row-main {

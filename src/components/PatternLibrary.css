@@ -22,11 +22,37 @@
   padding: 24px;
   display: flex;
   flex-direction: column;
+  border-top: 4px solid var(--accent, var(--emerald));
+}
+
+.library-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.library-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft, var(--brand-bg));
+  color: var(--accent, var(--emerald-deep));
+  flex: none;
+}
+
+.library-card-icon svg {
+  width: 20px;
+  height: 20px;
 }
 
 .library-card-title {
   font-size: 1.15rem;
-  margin-bottom: 8px;
+  margin: 0;
+  padding-top: 6px;
 }
 
 .library-card-desc {
@@ -43,7 +69,7 @@
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--high);
+  color: var(--accent, var(--high));
   margin: 16px 0 8px;
 }
 
@@ -66,14 +92,14 @@
 }
 
 .library-flags li::marker {
-  color: var(--high);
+  color: var(--accent, var(--high));
 }
 
 .library-example {
   margin: 0;
   padding: 12px 14px;
   background: var(--surface-2);
-  border-left: 3px solid var(--brand);
+  border-left: 3px solid var(--accent, var(--brand));
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-size: 0.92rem;
   color: var(--ink-2);
@@ -94,6 +120,13 @@
 .library-card .btn {
   margin-top: auto;
   align-self: flex-start;
+  border-color: var(--accent, var(--line-strong));
+  color: var(--accent, var(--ink-2));
+}
+
+.library-card .btn:hover {
+  background: var(--accent-soft, var(--surface-2));
+  border-color: var(--accent, var(--brand));
 }
 
 @media (min-width: 640px) {

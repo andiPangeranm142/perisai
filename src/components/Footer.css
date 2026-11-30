@@ -1,7 +1,8 @@
 .footer {
-  background: var(--navy);
+  background: linear-gradient(180deg, var(--ink-navy) 0%, var(--navy-2) 100%);
   color: #cbd5e1;
   margin-top: 0;
+  border-top: 1px solid rgba(45, 212, 191, 0.15);
 }
 
 .footer-inner {
@@ -36,7 +37,7 @@
 }
 
 .footer-meta a {
-  color: #5eead4;
+  color: var(--teal);
   font-weight: 650;
   text-decoration: none;
 }

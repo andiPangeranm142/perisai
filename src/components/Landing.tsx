@@ -125,6 +125,17 @@ export default function Landing({
       {/* Hero */}
       <section className="landing-hero" aria-labelledby="landing-hero-title">
         <div className="container landing-hero-inner">
+          <div className="hero-radar" aria-hidden="true">
+            <span className="hero-radar-ring hero-radar-ring--1" />
+            <span className="hero-radar-ring hero-radar-ring--2" />
+            <span className="hero-radar-ring hero-radar-ring--3" />
+            <span className="hero-radar-sweep" />
+            <span className="hero-radar-blip hero-radar-blip--1" />
+            <span className="hero-radar-blip hero-radar-blip--2" />
+            <span className="hero-radar-core">
+              <ShieldIcon />
+            </span>
+          </div>
           <span className="badge badge-device landing-hero-badge">
             <span className="dot" aria-hidden="true" />
             {t(lang, 'hero.badge')}
@@ -210,12 +221,12 @@ export default function Landing({
             {t(lang, 'hybrid.subtitle')}
           </p>
           <div className="landing-hybrid-grid">
-            <article className="card landing-engine-card">
+            <article className="card landing-engine-card landing-engine-card--device">
               <div className="landing-engine-icon landing-engine-icon-device">
                 <ShieldIcon />
               </div>
               <h3>{t(lang, 'hybrid.deviceTitle')}</h3>
-              <p className="muted">{t(lang, 'hybrid.deviceDesc')}</p>
+              <p className="landing-engine-desc">{t(lang, 'hybrid.deviceDesc')}</p>
               <ul className="landing-points">
                 {HYBRID_DEVICE_POINTS.map((point) => (
                   <li key={point.en}>
@@ -225,12 +236,12 @@ export default function Landing({
                 ))}
               </ul>
             </article>
-            <article className="card landing-engine-card">
+            <article className="card landing-engine-card landing-engine-card--cloud">
               <div className="landing-engine-icon landing-engine-icon-cloud">
                 <CloudIcon />
               </div>
               <h3>{t(lang, 'hybrid.cloudTitle')}</h3>
-              <p className="muted">{t(lang, 'hybrid.cloudDesc')}</p>
+              <p className="landing-engine-desc">{t(lang, 'hybrid.cloudDesc')}</p>
               <ul className="landing-points">
                 {HYBRID_CLOUD_POINTS.map((point) => (
                   <li key={point.en}>

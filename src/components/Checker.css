@@ -1,5 +1,22 @@
 .checker {
   width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 28px 28px 24px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.checker::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--emerald), var(--teal), var(--violet));
 }
 
 .checker-offline {
@@ -21,6 +38,7 @@
 
 .checker-title {
   margin-bottom: 4px;
+  font-size: clamp(1.4rem, 4vw, 1.7rem);
 }
 
 .checker-subtitle {
@@ -49,6 +67,13 @@
 
 .checker-textarea {
   min-height: 150px;
+  border-radius: var(--radius-sm);
+  border-color: var(--line-strong);
+}
+
+.checker-textarea:focus {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
 }
 
 .checker-note {
@@ -77,18 +102,21 @@
   background: var(--surface);
   color: var(--ink-2);
   border-radius: 999px;
-  padding: 6px 13px;
+  padding: 7px 14px;
   font-size: 0.85rem;
   font-weight: 600;
   transition:
     background 0.15s ease,
-    border-color 0.15s ease;
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .checker-chip:hover:not(:disabled) {
   background: var(--brand-bg);
-  border-color: var(--brand);
+  border-color: var(--emerald);
   color: var(--brand-ink);
+  transform: translateY(-1px);
 }
 
 .checker-upload {
@@ -137,6 +165,14 @@
 
 .checker-check-btn {
   flex: 1 1 220px;
+  background: linear-gradient(135deg, var(--emerald-deep), var(--emerald));
+  box-shadow: 0 8px 20px rgba(4, 120, 87, 0.3);
+  font-size: 1rem;
+  padding: 13px 20px;
+}
+
+.checker-check-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--brand-dark), var(--emerald));
 }
 
 .checker-status {
@@ -174,7 +210,7 @@
 
 .checker-progress-fill {
   height: 100%;
-  background: var(--brand);
+  background: linear-gradient(90deg, var(--emerald), var(--teal));
   border-radius: 999px;
   transition: width 0.3s ease;
 }
@@ -185,6 +221,10 @@
 }
 
 @media (max-width: 480px) {
+  .checker {
+    padding: 20px 16px;
+  }
+
   .checker-actions {
     flex-direction: column;
     align-items: stretch;

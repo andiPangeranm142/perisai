@@ -1,6 +1,8 @@
+import type { CSSProperties } from 'react';
 import type { Lang } from '../lib/types';
 import { t } from '../lib/i18n';
 import { SCAM_LIBRARY } from '../lib/patterns';
+import { LIBRARY_STYLE, PatternIcon } from './PatternIcon';
 import './PatternLibrary.css';
 
 interface PatternLibraryProps {
@@ -42,10 +44,33 @@ export default function PatternLibrary({ lang, onTryExample }: PatternLibraryPro
         </header>
 
         <div className="library-grid">
-          {SCAM_LIBRARY.map((pattern) => (
-            <article key={pattern.id} className="card library-card">
-              <h2 className="library-card-title">{pattern.title[lang]}</h2>
-              <p className="library-card-desc">{pattern.description[lang]}</p>
+          {SCAM_LIBRARY.map((pattern) => {
+            const style = LIBRARY_STYLE[pattern.id] ?? {
+              color: '#0d9488',
+              icon: 'unverified-sender' as const,
+            };
+            return (
+              <article
+                key={pattern.id}
+                className="card library-card"
+                style={
+                  {
+                    '--accent': style.color,
+                    '--accent-soft': `${style.color}1a`,
+                  } as CSSProperties
+                }
+              >
+                <div className="library-card-head">
+                  <span className="library-card-icon" aria-hidden="true">
+                    <PatternIcon id={style.icon} />
+                  </span>
+                  <h2 className="library-card-title">
+                    {pattern.title[lang]}
+                  </h2>
+                </div>
+                <p className="library-card-desc">
+                  {pattern.description[lang]}
+                </p>
 
               <h3 className="library-label">
                 <FlagIcon />
@@ -76,8 +101,9 @@ export default function PatternLibrary({ lang, onTryExample }: PatternLibraryPro
               >
                 {t(lang, 'library.tryInChecker')}
               </button>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </div>
